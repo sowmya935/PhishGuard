@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+
+# Local data & SQLite DB
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# Archives & build artifacts
+*.zip
+dist/
+build/
+*.egg-info/
+
+# Environment & IDE
+.env
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

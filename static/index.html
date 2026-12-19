@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard — Phishing Detection Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1>PhishGuard</h1>
+          <p class="subtitle">Offline Heuristic URL &amp; Email Phishing Analyzer</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="status-pill"><span class="dot"></span>Local Offline Engine</span>
+      </div>
+    </header>
+
+    <!-- KPI Stats Bar -->
+    <section class="stats-grid" aria-label="Scan statistics">
+      <article class="stat-card">
+        <span class="stat-label">Total Scans</span>
+        <strong class="stat-value" id="stat-total">0</strong>
+      </article>
+      <article class="stat-card stat-safe">
+        <span class="stat-label">Low Risk</span>
+        <strong class="stat-value" id="stat-safe">0</strong>
+      </article>
+      <article class="stat-card stat-suspicious">
+        <span class="stat-label">Suspicious</span>
+        <strong class="stat-value" id="stat-suspicious">0</strong>
+      </article>
+      <article class="stat-card stat-phishing">
+        <span class="stat-label">High Risk / Phishing</span>
+        <strong class="stat-value" id="stat-phishing">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Average Risk Score</span>
+        <strong class="stat-value" id="stat-avg">0.0</strong>
+      </article>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist" aria-label="Scanner modes">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="url">URL Scanner</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="email">Email / SMS Analyzer</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="batch">Bulk URL Scanner</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="history">Scan History</button>
+    </nav>
+
+    <!-- Tab: URL Scanner -->
+    <main>
+      <section class="panel tab-panel active" id="panel-url" role="tabpanel">
+        <div class="panel-header">
+          <h2>Inspect a Suspicious URL</h2>
+          <p>Static lexical, structural, homoglyph, and brand-typosquatting analysis. No external requests are made.</p>
+        </div>
+        <form id="url-form" class="scanner-form">
+          <label for="url-input" class="sr-only">URL to scan</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="url-input"
+              placeholder="e.g. http://paypal.com.security-verify.xyz/login?account=update"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="url-submit">Analyze URL</button>
+          </div>
+          <div class="sample-row">
+            <span class="sample-label">Try sample:</span>
+            <button type="button" class="chip" data-sample-url="https://github.com/explore">Safe site</button>
+            <button type="button" class="chip" data-sample-url="https://bit.ly/3xVerify">Shortener</button>
+            <button type="button" class="chip" data-sample-url="http://paypa1-security-alert.xyz/login/verify?session=12345">Phishing lure</button>
+            <button type="button" class="chip" data-sample-url="https://apple.com@192.168.1.25/reset/password.exe">@ Trick + IP</button>
+          </div>
+        </form>
+        <div id="url-result" class="result-container" hidden></div>
+      </section>
+
+      <!-- Tab: Email / SMS Analyzer -->
+      <section class="panel tab-panel" id="panel-email" role="tabpanel" hidden>
+        <div class="panel-header">
+          <h2>Analyze an Email or SMS Message</h2>
+          <p>Detects urgency pressure, credential harvesting lures, sender spoofing, risky attachments, and embedded URLs.</p>
+        </div>
+        <form id="email-form" class="scanner-form stack">
+          <div class="form-grid">
+            <div class="field">
+              <label for="email-sender">From / Sender (optional)</label>
+              <input type="text" id="email-sender" placeholder="PayPal Support <alert@gmail.com>" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="email-reply-to">Reply-To (optional)</label>
+              <input type="text" id="email-reply-to" placeholder="recovery@evil-support.top" autocomplete="off" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="email-subject">Subject</label>
+            <input type="text" id="email-subject" placeholder="URGENT: Your account has been suspended!!" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="email-body">Message Body (supports plain text or HTML snippets)</label>
+            <textarea id="email-body" rows="7" placeholder="Paste the email or SMS text here..."></textarea>
+          </div>
+          <div class="action-bar">
+            <div class="sample-row">
+              <span class="sample-label">Try sample:</span>
+              <button type="button" class="chip" id="sample-email-safe">Safe update</button>
+              <button type="button" class="chip" id="sample-email-phish">PayPal phishing</button>
+            </div>
+            <button type="submit" class="btn btn-primary" id="email-submit">Analyze Message</button>
+          </div>
+        </form>
+        <div id="email-result" class="result-container" hidden></div>
+      </section>
+
+      <!-- Tab: Bulk URL Scanner -->
+      <section class="panel tab-panel" id="panel-batch" role="tabpanel" hidden>
+        <div class="panel-header">
+          <h2>Bulk URL Scanner</h2>
+          <p>Scan up to 100 URLs at once (one URL per line). Every scanned URL is scored and saved to history.</p>
+        </div>
+        <form id="batch-form" class="scanner-form stack">
+          <div class="field">
+            <label for="batch-input">URLs (one per line)</label>
+            <textarea
+              id="batch-input"
+              rows="7"
+              placeholder="https://google.com&#10;http://micros0ft-login.tk/verify&#10;https://tinyurl.com/demo-link"
+            ></textarea>
+          </div>
+          <div class="action-bar">
+            <button type="button" class="chip" id="sample-batch-fill">Load sample batch</button>
+            <button type="submit" class="btn btn-primary" id="batch-submit">Run Bulk Scan</button>
+          </div>
+        </form>
+        <div id="batch-result" class="result-container" hidden></div>
+      </section>
+
+      <!-- Tab: Scan History -->
+      <section class="panel tab-panel" id="panel-history" role="tabpanel" hidden>
+        <div class="panel-header history-header">
+          <div>
+            <h2>Scan History</h2>
+            <p>Stored locally in SQLite (<code>data/phishguard.db</code>).</p>
+          </div>
+          <div class="history-controls">
+            <select id="filter-type" aria-label="Filter by scan type">
+              <option value="">All types</option>
+              <option value="url">URL</option>
+              <option value="email">Email / SMS</option>
+            </select>
+            <select id="filter-risk" aria-label="Filter by risk level">
+              <option value="">All risk levels</option>
+              <option value="phishing">Phishing</option>
+              <option value="suspicious">Suspicious</option>
+              <option value="safe">Safe</option>
+            </select>
+            <a class="btn btn-secondary" href="/api/export?format=csv">Export CSV</a>
+            <a class="btn btn-secondary" href="/api/export?format=json">Export JSON</a>
+            <button type="button" class="btn btn-danger" id="clear-history-btn">Clear All</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Type</th>
+                <th>Target</th>
+                <th>Score</th>
+                <th>Verdict</th>
+                <th>Top Finding</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+          <p class="empty-state" id="history-empty" hidden>No scan records match the current filter.</p>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <!-- Detail Modal -->
+    <div id="detail-modal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <h3 id="modal-title">Scan Report</h3>
+          <button type="button" class="btn-icon" id="modal-close" aria-label="Close modal">&times;</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <footer class="footer">
+      <p>PhishGuard performs offline static analysis only and never visits submitted URLs. Always verify critical links independently.</p>
+    </footer>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

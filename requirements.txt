@@ -1,0 +1,2 @@
+# PhishGuard uses only the Python standard library (Python 3.9+).
+# No third-party pip packages are required to run or test this project.
